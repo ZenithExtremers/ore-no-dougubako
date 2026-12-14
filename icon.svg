@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" fill="#f3ead6"/>
+<rect x="88" y="150" width="336" height="250" rx="10" fill="#d9b27c" stroke="#3a2614" stroke-width="10"/>
+<path d="M88 205h336" stroke="#3a2614" stroke-width="8"/>
+<path d="M120 150v250M392 150v250" stroke="#b8874e" stroke-width="6"/>
+<rect x="74" y="128" width="364" height="44" rx="8" fill="#c79a5f" stroke="#3a2614" stroke-width="10"/>
+<path d="M256 172v228" stroke="#a3262a" stroke-width="16"/>
+<path d="M88 300h336" stroke="#a3262a" stroke-width="16"/>
+<circle cx="256" cy="300" r="56" fill="#f3ead6" stroke="#a3262a" stroke-width="10"/>
+<text x="256" y="324" font-family="Noto Serif CJK JP" font-weight="900" font-size="68" text-anchor="middle" fill="#1d120a">道</text>
+</svg>

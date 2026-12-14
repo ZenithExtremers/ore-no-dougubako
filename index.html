@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3a2614">
+<meta name="description" content="ポモドーロ合戦・独り言ボトルメール・落書きお題ガチャ・対戦表・総当たり表をひとつにした道具箱">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="俺の道具箱">
+<title>俺の道具箱</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{--bg:#f3ead6;--card:#fffaf0;--ink:#2a1c10;--dim:#7d6a55;--wood:#d9b27c;--wood2:#c79a5f;--dark:#3a2614;--red:#a3262a;--blue:#2c5d8a;--green:#2f7a4a;--rule:#e0d2b6;--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px);
+--min:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif CJK JP",serif;--sans:system-ui,-apple-system,"Hiragino Sans","Noto Sans JP","Noto Sans CJK JP",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);overscroll-behavior:none}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer;touch-action:manipulation}
+#app{max-width:560px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+header{position:sticky;top:0;z-index:5;background:var(--dark);color:#f3ead6;padding:calc(var(--st) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header img{width:30px;height:30px;border-radius:7px}
+header h1{font:800 19px var(--min);flex:1}
+header small{font-size:12px;color:#d9b27c}
+main{flex:1;padding:14px 14px calc(var(--sb) + 92px)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--dark);display:grid;grid-template-columns:repeat(5,1fr);padding:6px 4px calc(var(--sb) + 6px);max-width:560px;margin:0 auto}
+nav button{color:#cbb48f;font-size:11px;font-weight:700;display:grid;justify-items:center;gap:2px;padding:4px 0;border-radius:8px}
+nav button b{font:800 20px/1 var(--min)}
+nav button.on{color:#fff;background:#5a3c22}
+h2{font:800 22px/1.35 var(--min);margin:4px 0 4px}
+h3{font:800 16px/1.5 var(--min);margin:18px 0 8px}
+.lead{font-size:13.5px;color:var(--dim);line-height:1.6;margin-bottom:12px}
+.card{background:var(--card);border:1.5px solid var(--rule);border-radius:10px;padding:14px;margin-bottom:12px}
+.btn{display:block;width:100%;min-height:52px;border-radius:8px;background:var(--red);color:#fff;font-weight:800;font-size:16.5px;box-shadow:0 4px 0 #6b1518;padding:8px 12px}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #6b1518}
+.btn.sub{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--dark)}
+.btn.sub:active{transform:none;background:rgba(0,0,0,.05)}
+.btn:disabled{opacity:.45}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.chip{border:1.5px solid var(--dark);border-radius:20px;padding:8px 12px;font-size:14px;font-weight:700;min-height:40px}
+.chip.on{background:var(--dark);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+input[type=text],textarea,select{width:100%;border:1.5px solid #c9b28f;border-radius:8px;padding:11px 12px;font-size:16px;background:#fff}
+textarea{min-height:120px;line-height:1.6;resize:vertical}
+.note{font-size:12.5px;color:var(--dim);line-height:1.6}
+.big{font:800 64px/1.1 var(--sans);text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.bar{height:12px;background:#e8dcc4;border-radius:6px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--red);transition:width .4s}
+.foe{text-align:center;padding:8px 0}.foe .nm{font:800 24px/1.4 var(--min)}.foe .ti{font-size:13px;color:var(--dim)}
+.slash{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,10,4,.82);color:#fff;text-align:center;animation:fade .3s}
+.slash b{display:block;font:900 54px/1.2 var(--min);color:#ffdd77;text-shadow:0 0 18px #ff8a3a;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.slash span{display:block;font-size:17px;margin-top:10px}
+.slash i{position:absolute;left:-10%;right:-10%;top:50%;height:6px;background:#fff;box-shadow:0 0 22px #fff;transform:rotate(-18deg) scaleX(0);animation:cut .35s .05s forwards}
+@keyframes cut{to{transform:rotate(-18deg) scaleX(1);opacity:0}}@keyframes pop{from{transform:scale(.3)}}@keyframes fade{from{opacity:0}}
+.list{display:grid}.list>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule)}.list>div>div{flex:1;min-width:0}.list b{display:block;font-size:15px;line-height:1.45;word-break:break-all}.list span{display:block;font-size:12.5px;color:var(--dim)}
+.x{flex:none;min-height:34px;padding:0 10px;border:1.5px solid #c9b28f;border-radius:6px;font-size:12.5px}
+.sea{height:120px;border-radius:10px;background:linear-gradient(#9fd3f0,#4a8fc4 60%,#2c5d8a);position:relative;overflow:hidden;margin-bottom:12px}
+.sea .bt{position:absolute;font-size:26px;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(8deg)}}
+.sea .wv{position:absolute;left:0;right:0;bottom:0;height:40%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 20px,transparent 20px 40px);animation:wv 6s linear infinite}
+@keyframes wv{to{background-position:40px 0}}
+.letter{background:#fffdf3;border:1.5px solid #c9b28f;border-radius:6px;padding:16px;font:500 16px/1.9 var(--min);white-space:pre-wrap;word-break:break-all;background-image:repeating-linear-gradient(transparent 0 29px,#eadfc6 29px 30px)}
+.gacha{text-align:center;padding:18px 10px}.gacha .rr{font:900 15px var(--sans);letter-spacing:.2em}.gacha .od{font:800 24px/1.5 var(--min);margin:8px 0}.gacha .cn{display:inline-block;margin-top:4px;padding:4px 10px;border-radius:14px;background:var(--dark);color:#fff;font-size:13px;font-weight:700}
+.r-N{color:#7d6a55}.r-R{color:var(--blue)}.r-SR{color:#8a3ac0}.r-SSR{color:#c88a00;text-shadow:0 0 10px #ffd36a}
+.spin{animation:spin .6s}@keyframes spin{0%{transform:rotateX(90deg);opacity:0}}
+#pad{position:fixed;inset:0;z-index:15;background:#fff;display:flex;flex-direction:column}
+#pad .tl{display:flex;gap:6px;align-items:center;padding:calc(var(--st) + 6px) 8px 6px;background:var(--dark);color:#fff;flex-wrap:wrap}
+#pad .tl b{flex:1 1 100%;font-size:14px;line-height:1.4}
+#pad .tl button{min-height:38px;min-width:38px;padding:0 10px;border:1.5px solid #8c7457;border-radius:6px;font-size:13px}
+#pad .tl button.on{background:#fff;color:var(--dark)}
+#pad .dot{width:18px;height:18px;border-radius:50%;display:inline-block;vertical-align:middle}
+#pad canvas{flex:1;width:100%;touch-action:none;background:#fff}
+#pad .tm{font:800 16px var(--sans);font-variant-numeric:tabular-nums;color:#ffdd77}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.thumbs figure{background:#fff;border:1px solid var(--rule);border-radius:6px;overflow:hidden}.thumbs img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover}.thumbs figcaption{font-size:11px;line-height:1.35;padding:4px 6px;color:var(--dim)}
+.bracket{display:flex;gap:16px;overflow-x:auto;padding:4px 2px 12px;align-items:stretch}
+.rd{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:132px}
+.rd>small{font-size:12px;font-weight:800;color:var(--dim);text-align:center}
+.mt{background:var(--card);border:1.5px solid #c9b28f;border-radius:8px;overflow:hidden}
+.mt button{display:block;width:100%;text-align:left;padding:9px 10px;font-size:14px;min-height:40px;line-height:1.3;word-break:break-all}
+.mt button+button{border-top:1px solid var(--rule)}
+.mt .w{background:var(--dark);color:#fff;font-weight:800}.mt .l{color:#b3a38c;text-decoration:line-through}.mt .e{color:#b3a38c}
+.champ{text-align:center;padding:14px;border:2px solid #c88a00;border-radius:10px;background:#fff6da;margin-bottom:12px}.champ b{display:block;font:900 26px var(--min);color:#9a6a00}
+.tbl{overflow-x:auto;margin:0 -2px}
+table{border-collapse:collapse;font-size:13px;min-width:100%}
+th,td{border:1px solid var(--rule);padding:6px 4px;text-align:center;white-space:nowrap}
+th{background:#efe3c8;font-weight:800}
+td.me{background:#d8c8a8}
+td.p{cursor:pointer}td.p.w{color:var(--red);font-weight:800}td.p.l{color:var(--blue)}
+.rk td:first-child{font-weight:900}
+.pair{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);font-size:14.5px}.pair b{flex:1}.pair.done{opacity:.45}
+.res{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:10px 0}.res button{min-height:56px;border-radius:8px;border:2px solid var(--dark);font-weight:800;font-size:15px;line-height:1.3;padding:4px}.res .dr{padding:0 10px}
+.sheet{position:fixed;inset:0;z-index:12;background:rgba(20,10,4,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet>div{background:var(--bg);width:100%;max-width:560px;max-height:86dvh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(var(--sb) + 18px);animation:up .25s}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(var(--sb) + 96px);transform:translateX(-50%);z-index:30;background:var(--dark);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;font-weight:700;animation:fade .2s;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="app">
+<header><img src="icon-192.png" alt=""><h1>俺の道具箱</h1><small id="ver"></small></header>
+<main id="main"></main>
+</div>
+<nav id="nav">
+<button data-t="pomo"><b>合</b>合戦</button>
+<button data-t="bottle"><b>瓶</b>ボトル</button>
+<button data-t="doodle"><b>描</b>落書き</button>
+<button data-t="bracket"><b>闘</b>対戦表</button>
+<button data-t="league"><b>表</b>総当たり</button>
+</nav>
+<script>
+(function () {
+'use strict';
+const VER = '1.0.0', KEY = 'ore-no-dougubako';
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const base = () => ({ tab: 'pomo', pomo: null, kills: [], bottles: [], odai: [], art: [], br: null, mem: [], rec: [] });
+let D; try { D = Object.assign(base(), JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { D = base(); }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { toast('保存がいっぱいです。落書きを消してください'); } };
+const pad2 = n => String(n).padStart(2, '0');
+const day = (t = Date.now()) => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const md = t => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const main = $('#main'); let tick = 0;
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+/* 音 */
+let A = null; const au = () => { try { A = A || new (window.AudioContext || window.webkitAudioContext)(); if (A.state === 'suspended') A.resume(); } catch (e) { } return A; };
+function tone(f, d, dl = 0, ty = 'triangle', v = .12) { const a = au(); if (!a) return; const t = a.currentTime + dl, o = a.createOscillator(), g = a.createGain(); o.type = ty; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + d); }
+const sTap = () => tone(620, .05, 0, 'triangle', .05), sGood = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, .3, i * .08)), sCut = () => { tone(1800, .08, 0, 'sawtooth', .06); tone(220, .4, .05, 'square', .08); };
+document.addEventListener('pointerdown', () => au(), { once: true });
+function sheet(html) { const s = document.createElement('div'); s.className = 'sheet'; s.innerHTML = `<div>${html}</div>`; s.onclick = e => { if (e.target === s) s.remove(); }; document.body.appendChild(s); return s; }
+function ask(q, y, f) { const s = sheet(`<p style="font-size:16px;line-height:1.6;margin:6px 0 14px">${q}</p><div class="row"><button class="btn sub" id="an">やめる</button><button class="btn" id="ay">${y}</button></div>`); $('#an', s).onclick = () => s.remove(); $('#ay', s).onclick = () => { s.remove(); f(); }; }
+
+/* ================= ポモドーロ合戦 ================= */
+const FOE1 = ['二度寝', 'スマホ', '後回し', 'ゴロ寝', '動画', 'おやつ', 'SNS', '通知', '片付け逃避', '検索沼', 'まとめサイト', 'ガチャ', '昼寝', '考えすぎ', '完璧主義', 'ため息', 'やる気待ち', '机の散らかり'];
+const FOE2 = ['之介', '左衛門', '丸', '守', '太夫', '入道', '右京', '兵衛', '坊', '御前', '大納言', '小次郎'];
+const TITLE = ['誘惑の', '眠りの', '甘言の', '底なしの', '気まぐれの', 'しつこい', '夜更けの', '無限の', '見えざる', '鉄壁の'];
+const foe = s => { let h = s | 0; const r = () => { h = (Math.imul(h ^ (h >>> 15), 2246822507) + 12345) | 0; return ((h >>> 0) % 10000) / 10000; }; return `${TITLE[Math.floor(r() * TITLE.length)]}${FOE1[Math.floor(r() * FOE1.length)]}${FOE2[Math.floor(r() * FOE2.length)]}`; };
+const pLeft = () => D.pomo ? Math.max(0, D.pomo.s + D.pomo.m * 60e3 - Date.now()) : 0;
+function pomoCheck() {
+  const p = D.pomo; if (!p || p.rest || Date.now() < p.s + p.m * 60e3) { if (p && p.rest && Date.now() >= p.s + p.m * 60e3) { D.pomo = null; save(); toast('休憩おわり。次の敵将が待っている'); } return false; }
+  const n = Math.max(1, Math.round(p.m / 25)), names = []; for (let i = 0; i < n; i++) { const nm = i ? foe(p.s + i * 7919) : p.f; names.push(nm); D.kills.unshift({ n: nm, t: p.s + p.m * 60e3, m: Math.round(p.m / n) }); }
+  D.kills = D.kills.slice(0, 500); D.pomo = null; save(); slash(names); return true;
+}
+function slash(names) { sCut(); setTimeout(sGood, 250); if (navigator.vibrate) navigator.vibrate([60, 40, 120]); const d = document.createElement('div'); d.className = 'slash'; d.innerHTML = `<i></i><div><b>討ち取ったり！</b><span>${names.map(esc).join('<br>')}</span><span style="font-size:13px;opacity:.7;margin-top:18px">タップで閉じる</span></div>`; d.onclick = () => { d.remove(); render(); }; document.body.appendChild(d); }
+function pomo() {
+  pomoCheck(); const p = D.pomo, today = D.kills.filter(k => day(k.t) === day()), mins = D.kills.reduce((a, k) => a + k.m, 0);
+  if (p) {
+    main.innerHTML = `<h2>${p.rest ? '休憩中' : '合戦中'}</h2><div class="card"><div class="foe"><div class="ti">${p.rest ? '陣で休んでいる' : '対峙している敵将'}</div><div class="nm">${p.rest ? '茶をすする' : esc(p.f)}</div></div><div class="big" id="pt">--:--</div><div class="bar"><i id="pb"></i></div><p class="note" style="text-align:center">${p.rest ? '' : '敵将の体力は残り時間。アプリを閉じても時間は進みます。'}</p></div><button class="btn sub" id="ps">${p.rest ? '休憩をやめる' : '撤退する（討ち取れない）'}</button>`;
+    $('#ps').onclick = () => { if (p.rest) { D.pomo = null; save(); return render(); } ask('撤退しますか？この敵将は討ち取れません。', '撤退', () => { D.pomo = null; save(); render(); }); };
+    const up = () => { const t = pLeft(), e = $('#pt'); if (!e) return; e.textContent = `${Math.floor(t / 60e3)}:${pad2(Math.floor(t / 1e3) % 60)}`; $('#pb').style.width = (t / (p.m * 60e3) * 100) + '%'; document.title = `${e.textContent} ${p.rest ? '休憩' : '合戦中'}`; if (t <= 0) { document.title = '俺の道具箱'; if (p.rest) { D.pomo = null; save(); sGood(); render(); } else pomoCheck(); } };
+    up(); tick = setInterval(up, 500); return;
+  }
+  document.title = '俺の道具箱'; const next = foe(Date.now() >> 16);
+  main.innerHTML = `<h2>ポモドーロ合戦</h2><p class="lead">集中した時間で敵将を討ち取る。25分で1人、50分で2人。</p>
+  <div class="card"><div class="foe"><div class="ti">次の敵将</div><div class="nm">${esc(next)}</div></div><div class="row" style="margin-top:8px"><button class="btn" data-m="25">25分で挑む</button><button class="btn" data-m="50">50分で2人</button></div><div style="height:10px"></div><button class="btn sub" id="pr">5分休憩する</button></div>
+  <div class="row3" style="text-align:center;margin-bottom:6px"><div class="card" style="padding:10px"><b style="font-size:24px">${today.length}</b><div class="note">今日の首級</div></div><div class="card" style="padding:10px"><b style="font-size:24px">${D.kills.length}</b><div class="note">通算</div></div><div class="card" style="padding:10px"><b style="font-size:24px">${Math.floor(mins / 60)}<small style="font-size:13px">時間</small></b><div class="note">集中の合計</div></div></div>
+  <h3>討ち取った敵将</h3><div class="list">${D.kills.slice(0, 30).map(k => `<div><div><b>${esc(k.n)}</b><span>${md(k.t)} ${new Date(k.t).getHours()}:${pad2(new Date(k.t).getMinutes())}・${k.m}分</span></div></div>`).join('') || '<p class="note">まだ誰も討ち取っていない。</p>'}</div>`;
+  $$('[data-m]').forEach(b => b.onclick = () => { sTap(); D.pomo = { s: Date.now(), m: +b.dataset.m, f: next }; save(); render(); });
+  $('#pr').onclick = () => { sTap(); D.pomo = { s: Date.now(), m: 5, rest: 1 }; save(); render(); };
+}
+
+/* ================= 独り言ボトルメール ================= */
+const WAIT = [['明日', 1], ['3日後', 3], ['1週間後', 7], ['いつか', 0]];
+let waitSel = 3;
+function arrived() { return D.bottles.filter(b => !b.read && b.at <= Date.now()); }
+function bottle() {
+  const now = Date.now(), sea = D.bottles.filter(b => b.at > now), got = arrived(), read = D.bottles.filter(b => b.read).sort((a, b) => b.at - a.at);
+  main.innerHTML = `<h2>独り言ボトルメール</h2><p class="lead">いまの独り言を瓶に入れて流すと、何日かあとの自分のところに流れ着く。</p>
+  ${got.length ? `<div class="card" style="border-color:var(--blue)"><b style="color:var(--blue)">ボトルが${got.length}本流れ着いた</b><div style="height:10px"></div><button class="btn" id="bo">拾って読む</button></div>` : ''}
+  <div class="sea">${sea.slice(0, 12).map((b, i) => `<span class="bt" style="left:${8 + (i * 37) % 80}%;top:${30 + (i * 23) % 40}%;animation-delay:${i * .4}s">🍾</span>`).join('')}<div class="wv"></div></div>
+  <p class="note" style="margin:-4px 0 12px">海を漂っているボトル：${sea.length}本${sea.length ? `（次は${md(Math.min(...sea.map(b => b.at)))}ごろ）` : ''}</p>
+  <div class="card"><textarea id="bt" maxlength="1000" placeholder="いまの独り言"></textarea><div class="chips">${WAIT.map(([n, v]) => `<button class="chip ${waitSel === v ? 'on' : ''}" data-w="${v}">${n}</button>`).join('')}</div><button class="btn" id="bs">瓶に入れて流す</button></div>
+  <h3>拾ったボトル</h3><div class="list">${read.map(b => `<div><div><b>${esc(b.t.length > 60 ? b.t.slice(0, 60) + '…' : b.t)}</b><span>${md(b.w)}に書いて、${md(b.at)}に流れ着いた</span></div><button class="x" data-o="${b.id}">読む</button></div>`).join('') || '<p class="note">まだ拾っていない。</p>'}</div>`;
+  $$('[data-w]').forEach(b => b.onclick = () => { sTap(); waitSel = +b.dataset.w; $$('[data-w]').forEach(x => x.classList.toggle('on', x === b)); });
+  $('#bs').onclick = () => { const t = $('#bt').value.trim(); if (!t) return; const d = waitSel || 1 + Math.floor(Math.random() * 14), at = new Date(); at.setDate(at.getDate() + d); at.setHours(7, 0, 0, 0); D.bottles.push({ id: Date.now().toString(36), t, w: Date.now(), at: at.getTime(), read: false }); save(); tone(300, .5, 0, 'sine', .1); tone(200, .6, .2, 'sine', .08); toast(waitSel ? `${WAIT.find(w => w[1] === waitSel)[0]}に流れ着く` : 'いつか流れ着く'); bottle(); };
+  if ($('#bo')) $('#bo').onclick = () => openB(got[0].id, true);
+  $$('[data-o]').forEach(b => b.onclick = () => openB(b.dataset.o));
+}
+function openB(id, fresh) {
+  const b = D.bottles.find(x => x.id === id); if (!b) return; if (!b.read) { b.read = true; save(); sGood(); }
+  const ago = Math.max(1, Math.round((b.at - b.w) / 864e5));
+  const s = sheet(`<p class="note" style="margin-bottom:8px">${ago}日前のあなたより（${md(b.w)}）</p><div class="letter">${esc(b.t)}</div><div style="height:14px"></div><div class="row"><button class="btn sub" id="bd">海に捨てる</button><button class="btn" id="bc">${fresh && arrived().length ? '次のボトル' : '閉じる'}</button></div>`);
+  $('#bc', s).onclick = () => { s.remove(); const n = arrived(); if (fresh && n.length) openB(n[0].id, true); else bottle(); };
+  $('#bd', s).onclick = () => { s.remove(); ask('このボトルを消しますか？', '消す', () => { D.bottles = D.bottles.filter(x => x.id !== id); save(); bottle(); }); };
+}
+
+/* ================= 落書きお題ガチャ ================= */
+const WHO = ['猫', '侍', '自販機', '宇宙人', 'おにぎり', '棒人間', '灯台', 'ペンギン', '大統領', '雪だるま', 'タコ', 'ロボット', '先生', '金魚', '恐竜', 'カエル', '忍者', 'パンダ', '信号機', 'ハムスター', 'おばけ', 'トースター', '消しゴム', '柴犬', 'ドラゴン', '電車', 'クラゲ', '傘', 'サボテン', 'フクロウ'];
+const DO = ['が満員電車に乗っている', 'が告白している', 'が筋トレ中', 'が寝坊した朝', 'が初めて海を見た', 'が料理に失敗した', 'が雨宿りしている', 'がテストで100点', 'が迷子になった', 'がバイトの面接', 'が自撮りしている', 'が宇宙に行く', 'が風邪をひいた', 'がカラオケで熱唱', 'が雪合戦', 'が引っ越し中', 'が昼寝している', 'が逃げている', 'が誕生日', 'が釣りをしている', 'がスポーツチャンバラ', 'が花火を見ている', 'がゲームで負けた', 'が大掃除', 'が謝っている'];
+const RULE = { N: [['', '']], R: [['60秒で描く', 60], ['3色だけで描く', ''], ['3分で描く', 180]], SR: [['利き手じゃない方で描く', ''], ['目をつぶって描く', ''], ['30秒で描く', 30]], SSR: [['一筆書きで描く', ''], ['丸だけで描く', ''], ['10秒で描く', 10]] };
+let cur = null;
+function gacha() { const r = Math.random(), rr = r < .04 ? 'SSR' : r < .18 ? 'SR' : r < .5 ? 'R' : 'N', ru = RULE[rr][Math.floor(Math.random() * RULE[rr].length)]; return { w: WHO[Math.floor(Math.random() * WHO.length)] + DO[Math.floor(Math.random() * DO.length)], rr, ru: ru[0], s: ru[1] || 0, t: Date.now() }; }
+function doodle(anim) {
+  main.innerHTML = `<h2>落書きお題ガチャ</h2><p class="lead">お題を引いて、そのまま描ける。保存は端末の中だけ。</p>
+  <div class="card gacha ${anim ? 'spin' : ''}">${cur ? `<div class="rr r-${cur.rr}">${cur.rr}</div><div class="od">${esc(cur.w)}</div>${cur.ru ? `<div class="cn">${esc(cur.ru)}</div>` : ''}` : '<div class="od" style="color:#b3a38c">？？？</div>'}</div>
+  <div class="row"><button class="btn sub" id="dg">${cur ? 'もう一回引く' : 'ガチャを引く'}</button><button class="btn" id="dd" ${cur ? '' : 'disabled'}>この題で描く</button></div><div style="height:10px"></div><button class="btn sub" id="df">お題なしで描く</button>
+  <h3>描いたもの　${D.art.length}枚</h3><div class="thumbs">${D.art.map((a, i) => `<figure data-a="${i}"><img src="${a.img}" alt=""><figcaption>${esc(a.w || 'お題なし')}・${md(a.t)}</figcaption></figure>`).join('')}</div>${D.art.length ? '' : '<p class="note">まだない。</p>'}
+  <h3>引いたお題</h3><div class="list">${D.odai.slice(0, 20).map(o => `<div><div><b><span class="r-${o.rr}" style="display:inline;font-weight:900">${o.rr}</span>　${esc(o.w)}</b><span>${esc(o.ru || '自由に描く')}</span></div></div>`).join('') || '<p class="note">まだない。</p>'}</div>`;
+  $('#dg').onclick = () => { cur = gacha(); D.odai.unshift(cur); D.odai = D.odai.slice(0, 60); save(); [400, 500, 600].forEach((f, i) => tone(f, .08, i * .06)); if (cur.rr === 'SSR' || cur.rr === 'SR') setTimeout(sGood, 200); doodle(true); };
+  $('#dd').onclick = () => draw(cur); $('#df').onclick = () => draw(null);
+  $$('[data-a]').forEach(f => f.onclick = () => { const a = D.art[+f.dataset.a]; const s = sheet(`<img src="${a.img}" style="width:100%;border-radius:8px;border:1px solid var(--rule);background:#fff"><p class="note" style="margin:6px 0 12px">${esc(a.w || 'お題なし')}・${md(a.t)}</p><div class="row"><button class="btn sub" id="ax">消す</button><a class="btn" style="text-align:center;line-height:36px;text-decoration:none" download="rakugaki.jpg" href="${a.img}">画像を保存</a></div>`); $('#ax', s).onclick = () => { s.remove(); ask('この落書きを消しますか？', '消す', () => { D.art.splice(+f.dataset.a, 1); save(); doodle(); }); }; });
+}
+function draw(o) {
+  const pd = document.createElement('div'); pd.id = 'pad'; const cols = ['#1d1d1d', '#d23a3a', '#2c66c9', '#e0a020', '#2f9a55', '#ffffff'];
+  pd.innerHTML = `<div class="tl"><b>${o ? esc(o.w) + (o.ru ? `　<span style="color:#ffdd77">${esc(o.ru)}</span>` : '') : 'お題なし'}</b>${cols.map((c, i) => `<button data-c="${c}" class="${i ? '' : 'on'}" aria-label="色"><span class="dot" style="background:${c};border:1px solid #999"></span></button>`).join('')}<button data-s="3">細</button><button data-s="8" class="on">中</button><button data-s="18">太</button><button id="pu">戻す</button><button id="pc">全消し</button><span class="tm" id="ptm"></span><button id="pq">やめる</button><button id="pv" style="background:#a3262a;border-color:#a3262a">保存</button></div><canvas></canvas>`;
+  document.body.appendChild(pd); const cv = $('canvas', pd), g = cv.getContext('2d'); let col = cols[0], sz = 8, strokes = [], curS = null, timer = 0, end = 0;
+  const fit = () => { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; g.setTransform(d, 0, 0, d, 0, 0); redraw(); };
+  const line = s => { g.strokeStyle = s.c; g.lineWidth = s.z; g.lineCap = g.lineJoin = 'round'; g.beginPath(); s.p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); if (s.p.length === 1) g.lineTo(s.p[0][0] + .1, s.p[0][1]); g.stroke(); };
+  const redraw = () => { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.clientWidth, cv.clientHeight); strokes.forEach(line); };
+  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.onpointerdown = e => { if (end && Date.now() > end) return; cv.setPointerCapture(e.pointerId); curS = { c: col, z: sz * (e.pointerType === 'pen' ? .6 + (e.pressure || .5) * .8 : 1), p: [at(e)] }; strokes.push(curS); line(curS); };
+  cv.onpointermove = e => { if (!curS) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; for (const v of evs) curS.p.push(at(v)); line(curS); };
+  cv.onpointerup = cv.onpointercancel = () => { curS = null; };
+  $$('[data-c]', pd).forEach(b => b.onclick = () => { col = b.dataset.c; $$('[data-c]', pd).forEach(x => x.classList.toggle('on', x === b)); });
+  $$('[data-s]', pd).forEach(b => b.onclick = () => { sz = +b.dataset.s; $$('[data-s]', pd).forEach(x => x.classList.toggle('on', x === b)); });
+  $('#pu', pd).onclick = () => { strokes.pop(); redraw(); }; $('#pc', pd).onclick = () => { strokes = []; redraw(); };
+  const close = () => { clearInterval(timer); removeEventListener('resize', fit); pd.remove(); doodle(); };
+  $('#pq', pd).onclick = () => strokes.length ? ask('描いたものを捨てますか？', '捨てる', close) : close();
+  $('#pv', pd).onclick = () => { if (!strokes.length) return toast('まだ何も描いていない'); const w = 400, h = Math.round(w * cv.clientHeight / cv.clientWidth), c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(cv, 0, 0, w, h); D.art.unshift({ img: c.toDataURL('image/jpeg', .72), w: o ? o.w : '', t: Date.now() }); D.art = D.art.slice(0, 24); save(); sGood(); toast('保存した'); close(); };
+  addEventListener('resize', fit); fit();
+  if (o && o.s) { end = Date.now() + o.s * 1000; const up = () => { const t = Math.max(0, end - Date.now()), e = $('#ptm', pd); if (e) e.textContent = `残り${Math.ceil(t / 1000)}秒`; if (!t) { clearInterval(timer); e.textContent = 'そこまで！'; tone(880, .4); tone(660, .5, .2); } }; up(); timer = setInterval(up, 200); }
+}
+
+/* ================= トーナメント対戦表 ================= */
+function makeBr(names, shuf) {
+  let p = names.slice(); if (shuf) for (let i = p.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+  let n = 1; while (n < p.length) n *= 2; const seeds = [0]; while (seeds.length < n) { const m = seeds.length * 2; const nx = []; for (const s of seeds) nx.push(s, m - 1 - s); seeds.splice(0, seeds.length, ...nx); }
+  const slot = seeds.map(i => p[i] !== undefined ? p[i] : null), R = [[]];
+  for (let i = 0; i < n; i += 2) R[0].push([slot[i], slot[i + 1], null]);
+  for (let k = R[0].length / 2; k >= 1; k /= 2) R.push(Array.from({ length: k }, () => [null, null, null]));
+  D.br = { R }; flow(); save();
+}
+/* 不戦勝と勝ち上がりを反映 */
+function flow() {
+  const R = D.br.R;
+  for (let r = 0; r < R.length; r++) for (let i = 0; i < R[r].length; i++) {
+    const m = R[r][i];
+    if (r > 0) { const a = R[r - 1][i * 2], b = R[r - 1][i * 2 + 1]; const wa = a[2] !== null ? a[a[2]] : null, wb = b[2] !== null ? b[b[2]] : null; if (m[0] !== wa || m[1] !== wb) { m[0] = wa; m[1] = wb; m[2] = null; } }
+    const ready0 = r === 0 || R[r - 1][i * 2][2] !== null, ready1 = r === 0 || R[r - 1][i * 2 + 1][2] !== null;
+    if (m[2] === null && ready0 && ready1) { if (m[0] !== null && m[1] === null) m[2] = 0; else if (m[1] !== null && m[0] === null) m[2] = 1; }
+  }
+}
+const RN = (r, n) => r === n - 1 ? '決勝' : r === n - 2 ? '準決勝' : r === n - 3 ? '準々決勝' : `${r + 1}回戦`;
+function bracket() {
+  if (!D.br) {
+    main.innerHTML = `<h2>対戦表メーカー</h2><p class="lead">名前を1行に1人。トーナメント表を作って、勝った人をタップしていく。</p><div class="card"><textarea id="bn" placeholder="ナギ&#10;μ's&#10;クロードちゃん&#10;…">${esc((D.mem || []).join('\n'))}</textarea><div class="chips"><button class="chip on" id="bs">組み合わせをシャッフル</button></div><button class="btn" id="bm">トーナメント表を作る</button></div><p class="note">総当たり表の部員が入っていれば、最初から並んでいます。</p>`;
+    let sh = true; $('#bs').onclick = () => { sh = !sh; $('#bs').classList.toggle('on', sh); };
+    $('#bm').onclick = () => { const n = [...new Set($('#bn').value.split('\n').map(s => s.trim()).filter(Boolean))]; if (n.length < 2) return toast('2人以上入れてください'); if (n.length > 64) return toast('64人まで'); sGood(); makeBr(n, sh); bracket(); }; return;
+  }
+  const R = D.br.R, f = R[R.length - 1][0], champ = f[2] !== null ? f[f[2]] : null;
+  main.innerHTML = `<h2>対戦表</h2>${champ !== null ? `<div class="champ"><small>優勝</small><b>${esc(champ)}</b></div>` : '<p class="lead">勝った人をタップ。もう一度タップで取り消し。</p>'}
+  <div class="bracket">${R.map((rd, r) => `<div class="rd"><small>${RN(r, R.length)}</small>${rd.map((m, i) => `<div class="mt">${[0, 1].map(k => { const nm = m[k], w = m[2]; return `<button data-r="${r}" data-i="${i}" data-k="${k}" class="${nm === null ? 'e' : w === k ? 'w' : w !== null ? 'l' : ''}" ${nm === null ? 'disabled' : ''}>${nm === null ? (r === 0 ? '（不戦勝）' : '…') : esc(nm)}</button>`; }).join('')}</div>`).join('')}</div>`).join('')}</div>
+  <div class="row"><button class="btn sub" id="bx">新しく作る</button><button class="btn sub" id="bsh">画像で保存</button></div>`;
+  $$('[data-r]').forEach(b => b.onclick = () => { const m = R[+b.dataset.r][+b.dataset.i], k = +b.dataset.k; if (m[0] === null || m[1] === null) return; m[2] = m[2] === k ? null : k; flow(); save(); sTap(); const f2 = R[R.length - 1][0]; if (f2[2] !== null) sGood(); bracket(); });
+  $('#bx').onclick = () => ask('いまの対戦表を消して、新しく作りますか？', '新しく作る', () => { D.br = null; save(); bracket(); });
+  $('#bsh').onclick = () => brImg();
+}
+function brImg() {
+  const R = D.br.R, cw = 170, rh = 64, H = R[0].length * rh + 70, W = R.length * cw + 40, c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2);
+  g.fillStyle = '#f3ead6'; g.fillRect(0, 0, W, H); g.font = '700 13px system-ui,sans-serif'; g.textBaseline = 'middle';
+  R.forEach((rd, r) => { const gap = (H - 50) / rd.length; g.fillStyle = '#7d6a55'; g.fillText(RN(r, R.length), 20 + r * cw, 22); rd.forEach((m, i) => { const y = 40 + gap * i + gap / 2 - 22, x = 20 + r * cw; [0, 1].forEach(k => { const w = m[2] === k; g.fillStyle = w ? '#3a2614' : '#fffaf0'; g.fillRect(x, y + k * 22, cw - 24, 22); g.strokeStyle = '#c9b28f'; g.strokeRect(x, y + k * 22, cw - 24, 22); g.fillStyle = w ? '#fff' : m[k] === null ? '#b3a38c' : '#2a1c10'; g.fillText(m[k] === null ? '—' : String(m[k]).slice(0, 12), x + 6, y + k * 22 + 11); }); }); });
+  const a = document.createElement('a'); a.download = 'taisenhyo.png'; a.href = c.toDataURL('image/png'); a.click();
+}
+
+/* ================= 総当たり表＋稽古の記録 ================= */
+let lgSpan = 'all', pick = [null, null];
+function stats() {
+  const from = lgSpan === 'month' ? (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), 1).getTime(); })() : lgSpan === 'today' ? new Date(new Date().setHours(0, 0, 0, 0)).getTime() : 0;
+  const rec = D.rec.filter(r => r.t >= from), S = {}, H = {}; for (const m of D.mem) S[m] = { w: 0, l: 0, d: 0 };
+  for (const r of rec) { if (!S[r.a] || !S[r.b]) continue; const k = r.a + '\u0000' + r.b, k2 = r.b + '\u0000' + r.a; H[k] = H[k] || { w: 0, l: 0, d: 0 }; H[k2] = H[k2] || { w: 0, l: 0, d: 0 }; if (r.w === 'd') { S[r.a].d++; S[r.b].d++; H[k].d++; H[k2].d++; } else { const win = r.w === 'a' ? r.a : r.b, lose = win === r.a ? r.b : r.a; S[win].w++; S[lose].l++; H[win + '\u0000' + lose].w++; H[lose + '\u0000' + win].l++; } }
+  return { S, H, rec };
+}
+function rr(names) { const p = names.slice(); if (p.length % 2) p.push(null); const n = p.length, out = []; for (let r = 0; r < n - 1; r++) { for (let i = 0; i < n / 2; i++) { const a = p[i], b = p[n - 1 - i]; if (a !== null && b !== null) out.push([a, b]); } p.splice(1, 0, p.pop()); } return out; }
+function league() {
+  const { S, H, rec } = stats(), M = D.mem, rank = M.slice().sort((a, b) => { const A = S[a], B = S[b], ra = A.w / Math.max(1, A.w + A.l), rb = B.w / Math.max(1, B.w + B.l); return rb - ra || B.w - A.w || A.l - B.l; });
+  const todayRec = D.rec.filter(r => day(r.t) === day()), pairs = rr(M), doneP = p => todayRec.some(r => (r.a === p[0] && r.b === p[1]) || (r.a === p[1] && r.b === p[0]));
+  main.innerHTML = `<h2>総当たり表・稽古の記録</h2><p class="lead">部員どうしの対戦を記録すると、総当たり表と順位が自動でできる。</p>
+  ${M.length < 2 ? '' : `<div class="card"><b>対戦を記録</b><div class="row" style="margin-top:8px"><select id="la">${M.map(m => `<option ${pick[0] === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select><select id="lb">${M.map((m, i) => `<option ${pick[1] === m || (pick[1] === null && i === 1) ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div><div class="res"><button id="lwa">左の勝ち</button><button class="dr" id="lwd">引き分け</button><button id="lwb">右の勝ち</button></div><input type="text" id="lm" maxlength="40" placeholder="メモ（決まり技・反省など）"></div>`}
+  <div class="chips">${[['all', '全期間'], ['month', '今月'], ['today', '今日']].map(([k, n]) => `<button class="chip ${lgSpan === k ? 'on' : ''}" data-sp="${k}">${n}</button>`).join('')}</div>
+  ${M.length >= 2 ? `<h3>総当たり表</h3><p class="note">行の人から見た勝ち-負け（-引き分け）。マスをタップで因縁の記録。</p><div class="tbl"><table><tr><th></th>${M.map(m => `<th>${esc(m.slice(0, 5))}</th>`).join('')}</tr>${M.map(a => `<tr><th>${esc(a.slice(0, 6))}</th>${M.map(b => { if (a === b) return '<td class="me"></td>'; const h = H[a + '\u0000' + b]; return h ? `<td class="p ${h.w > h.l ? 'w' : h.w < h.l ? 'l' : ''}" data-pa="${esc(a)}" data-pb="${esc(b)}">${h.w}-${h.l}${h.d ? '-' + h.d : ''}</td>` : `<td class="p" data-pa="${esc(a)}" data-pb="${esc(b)}">・</td>`; }).join('')}</tr>`).join('')}</table></div>
+  <h3>順位</h3><div class="tbl"><table class="rk"><tr><th>位</th><th>名前</th><th>勝</th><th>負</th><th>分</th><th>勝率</th></tr>${rank.map((m, i) => { const s = S[m]; return `<tr><td>${i + 1}</td><td style="text-align:left">${esc(m)}</td><td>${s.w}</td><td>${s.l}</td><td>${s.d}</td><td>${s.w + s.l ? Math.round(s.w / (s.w + s.l) * 100) + '%' : '—'}</td></tr>`; }).join('')}</table></div>
+  <h3>今日の総当たり（${pairs.filter(doneP).length}/${pairs.length}）</h3><p class="note">タップすると上の記録欄にその組み合わせが入る。</p>${pairs.map(p => `<div class="pair ${doneP(p) ? 'done' : ''}" data-q="${esc(p[0])}\u0000${esc(p[1])}"><b>${esc(p[0])}　対　${esc(p[1])}</b><span>${doneP(p) ? '済' : '›'}</span></div>`).join('')}` : ''}
+  <h3>部員　${M.length}人</h3><div class="card"><div class="row" style="grid-template-columns:1fr auto"><input type="text" id="ln" maxlength="16" placeholder="名前を足す"><button class="btn" id="lad" style="min-width:76px">足す</button></div><div class="chips">${M.map((m, i) => `<button class="chip" data-del="${i}">${esc(m)} ×</button>`).join('')}</div></div>
+  <h3>最近の記録</h3><div class="list">${rec.slice().reverse().slice(0, 30).map(r => `<div><div><b>${r.w === 'd' ? `${esc(r.a)} △ ${esc(r.b)}` : r.w === 'a' ? `${esc(r.a)} ○ ● ${esc(r.b)}` : `${esc(r.a)} ● ○ ${esc(r.b)}`}</b><span>${md(r.t)}${r.m ? '・' + esc(r.m) : ''}</span></div><button class="x" data-rx="${r.t}">消す</button></div>`).join('') || '<p class="note">まだ記録がない。</p>'}</div>`;
+  const add = () => { const v = $('#ln').value.trim(); if (!v) return; if (D.mem.includes(v)) return toast('もういる'); D.mem.push(v); save(); sTap(); league(); };
+  $('#lad').onclick = add; $('#ln').onkeydown = e => { if (e.key === 'Enter') add(); };
+  $$('[data-del]').forEach(b => b.onclick = () => ask(`${esc(D.mem[+b.dataset.del])}を部員から外しますか？（記録は残る）`, '外す', () => { D.mem.splice(+b.dataset.del, 1); save(); league(); }));
+  $$('[data-sp]').forEach(b => b.onclick = () => { lgSpan = b.dataset.sp; league(); });
+  if ($('#la')) { const go = w => { const a = $('#la').value, b = $('#lb').value; if (a === b) return toast('同じ人どうしは記録できない'); D.rec.push({ a, b, w, t: Date.now(), m: $('#lm').value.trim() }); save(); sGood(); pick = [a, b]; toast(w === 'd' ? '引き分けを記録' : `${w === 'a' ? a : b}の勝ちを記録`); league(); }; $('#lwa').onclick = () => go('a'); $('#lwb').onclick = () => go('b'); $('#lwd').onclick = () => go('d'); }
+  $$('[data-q]').forEach(e => e.onclick = () => { pick = e.dataset.q.split('\u0000'); league(); scrollTo({ top: 0, behavior: 'smooth' }); });
+  $$('[data-pa]').forEach(e => e.onclick = () => { const a = e.dataset.pa, b = e.dataset.pb, l = D.rec.filter(r => (r.a === a && r.b === b) || (r.a === b && r.b === a)).reverse(), h = H[a + '\u0000' + b] || { w: 0, l: 0, d: 0 }; sheet(`<h2>${esc(a)} 対 ${esc(b)}</h2><p style="font:800 30px var(--min);text-align:center;margin:8px 0">${h.w} - ${h.l}${h.d ? ` <small style="font-size:16px">分${h.d}</small>` : ''}</p><div class="list">${l.map(r => { const wn = r.w === 'd' ? '引き分け' : (r.w === 'a' ? r.a : r.b) + 'の勝ち'; return `<div><div><b>${esc(wn)}</b><span>${md(r.t)}${r.m ? '・' + esc(r.m) : ''}</span></div></div>`; }).join('') || '<p class="note">まだ対戦していない。</p>'}</div>`); });
+  $$('[data-rx]').forEach(b => b.onclick = () => ask('この記録を消しますか？', '消す', () => { D.rec = D.rec.filter(r => r.t !== +b.dataset.rx); save(); league(); }));
+}
+
+/* ================= 画面切りかえ ================= */
+const TABS = { pomo, bottle, doodle, bracket, league };
+function render() { clearInterval(tick); $$('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === D.tab)); (TABS[D.tab] || pomo)(); }
+$$('nav button').forEach(b => b.onclick = () => { sTap(); D.tab = b.dataset.t; save(); scrollTo(0, 0); render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (D.tab === 'pomo' || D.tab === 'bottle')) render(); });
+$('#ver').textContent = 'v' + VER;
+render();
+if (arrived().length && D.tab !== 'bottle') toast(`ボトルが${arrived().length}本流れ着いている`);
+
+/* 更新が確実に届く仕組み */
+if ('serviceWorker' in navigator) {
+  let had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update().catch(() => { })).catch(() => { });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) { had = true; return; } if (!D.pomo && !$('#pad')) location.reload(); });
+}
+})();
+</script>
+</body>
+</html>
